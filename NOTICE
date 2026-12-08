@@ -1,0 +1,8 @@
+pqc-slh-bench
+Portable SLH-DSA verifier in C, NIST ACVP harness and ESP32-C3 verification benchmarks.
+Copyright 2026 Valerii Matkivskyi
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository includes test vectors developed by the National Institute of Standards and
+Technology (NIST), distributed under NIST terms, not under Apache-2.0: see THIRD_PARTY_NIST.md.

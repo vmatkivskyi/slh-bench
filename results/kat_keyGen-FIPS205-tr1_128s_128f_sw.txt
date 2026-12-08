@@ -1,0 +1,6 @@
+file                               set                  kind       pass   fail   skip
+keyGen-FIPS205-tr1                 128s                 K            10      0      0
+backend=sw hooks=on elapsed=0.8 s total_fail=0
+file                               set                  kind       pass   fail   skip
+keyGen-FIPS205-tr1                 128f                 K            10      0      0
+backend=sw hooks=on elapsed=0.0 s total_fail=0

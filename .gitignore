@@ -1,0 +1,10 @@
+# Build output
+build/
+esp32/*/build/
+# Cache of the 128-24 XMSS trees (128 MB each, rebuilt on demand)
+cache/
+# Downloaded ACVP vectors (199 MB): reproduced from the commit in SOURCE.txt, checked against SHA256SUMS
+vendor-vectors/*
+!vendor-vectors/SOURCE.txt
+!vendor-vectors/SHA256SUMS
+.DS_Store

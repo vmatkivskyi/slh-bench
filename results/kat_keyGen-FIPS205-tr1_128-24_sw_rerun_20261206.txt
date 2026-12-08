@@ -1,0 +1,8 @@
+  progress: keyGen-FIPS205-tr1 128-24 K tcId=136 PASS (54.8 s)
+  progress: keyGen-FIPS205-tr1 128-24 K tcId=137 PASS (54.2 s)
+  progress: keyGen-FIPS205-tr1 128-24 K tcId=138 PASS (56.5 s)
+  progress: keyGen-FIPS205-tr1 128-24 K tcId=139 PASS (59.7 s)
+  progress: keyGen-FIPS205-tr1 128-24 K tcId=140 PASS (57.6 s)
+file                               set                  kind       pass   fail   skip
+keyGen-FIPS205-tr1                 128-24               K             5      0      0
+backend=sw hooks=on elapsed=282.9 s total_fail=0

@@ -1,0 +1,5 @@
+keygen key=A wall_s=0.001 threads=1 hooks=on from_disk=0 blocks=4568 backend=sw
+keygen key=B wall_s=0.001 threads=1 hooks=on from_disk=0 blocks=4568 backend=sw
+sign msg=0 wall_s=0.028 blocks=106484 sig_bytes=17088 verify=PASS backend=sw threads=1 hooks=on
+sign msg=1 wall_s=0.031 blocks=106529 sig_bytes=17088 verify=PASS backend=sw threads=1 hooks=on
+sign msg=2 wall_s=0.032 blocks=106514 sig_bytes=17088 verify=PASS backend=sw threads=1 hooks=on

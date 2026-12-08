@@ -1,0 +1,22 @@
+dump_verify vector (128s, msg "abc", internal): verify=1 F=1709 H=231 T=8 H_msg=1 thash=1948 sha256_calls=1950 blocks=2018
+SLH-DSA-SHA2-128s
+  stored sig_0: verify=1 sha256_calls=2145 blocks=2214
+  stored sig_1: verify=1 sha256_calls=2100 blocks=2169
+  stored sig_2: verify=1 sha256_calls=2160 blocks=2229
+  real signatures (valid)            n=100   calls mean=2125.8 min=1875 max=2310 | blocks mean=2194.8 sd=86.2 min=1944 max=2379 | F mean=1884.8
+  proxy (fixed sig, random msg)      n=5000  calls mean=2126.1 min=1830 max=2415 | blocks mean=2195.1 sd=80.7 min=1899 max=2484 | F mean=1885.1
+  upper bound (32-byte msg, pure, empty ctx): F<=3584 H=231 T=8 -> sha256_calls<=3825 blocks<=3894 (max WOTS+ steps per layer=510)
+SLH-DSA-SHA2-128f
+  stored sig_0: verify=1 sha256_calls=6203 blocks=6413
+  stored sig_1: verify=1 sha256_calls=6143 blocks=6353
+  stored sig_2: verify=1 sha256_calls=6398 blocks=6608
+  real signatures (valid)            n=300   calls mean=6187.6 min=5783 max=6608 | blocks mean=6397.6 sd=136.1 min=5993 max=6818 | F mean=5897.6
+  proxy (fixed sig, random msg)      n=5000  calls mean=6199.7 min=5693 max=6698 | blocks mean=6409.7 sd=140.8 min=5903 max=6908 | F mean=5909.7
+  upper bound (32-byte msg, pure, empty ctx): F<=11253 H=264 T=23 -> sha256_calls<=11543 blocks<=11753 (max WOTS+ steps per layer=510)
+SLH-DSA-SHA2-128-24
+  stored sig_0: verify=1 sha256_calls=296 blocks=317
+  stored sig_1: verify=1 sha256_calls=272 blocks=293
+  stored sig_2: verify=1 sha256_calls=272 blocks=293
+  proxy (fixed sig, random msg)      n=5000  calls mean=278.4 min=242 max=314 | blocks mean=299.4 sd=8.6 min=263 max=335 | F mean=108.4
+  upper bound (32-byte msg, pure, empty ctx): F<=207 H=166 T=2 -> sha256_calls<=377 blocks<=398 (max WOTS+ steps per layer=201)
+cost_dist: PASS

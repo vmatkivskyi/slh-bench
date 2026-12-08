@@ -1,0 +1,51 @@
+file                               set                  kind       pass   fail   skip
+keyGen-FIPS205                     128s                 K            10      0      0
+backend=commoncrypto hooks=on elapsed=0.7 s total_fail=0
+file                               set                  kind       pass   fail   skip
+keyGen-FIPS205                     128f                 K            10      0      0
+backend=commoncrypto hooks=on elapsed=0.0 s total_fail=0
+file                               set                  kind       pass   fail   skip
+sigVer-FIPS205                     128s                 V-E          14      0      0
+sigVer-FIPS205                     128s                 V-P          14      0      0
+sigVer-FIPS205                     128s                 V-I          14      0      0
+backend=commoncrypto hooks=on elapsed=0.0 s total_fail=0
+file                               set                  kind       pass   fail   skip
+sigVer-FIPS205                     128f                 V-E          14      0      0
+sigVer-FIPS205                     128f                 V-P          14      0      0
+sigVer-FIPS205                     128f                 V-I          14      0      0
+backend=commoncrypto hooks=on elapsed=0.1 s total_fail=0
+file                               set                  kind       pass   fail   skip
+sigVer-FIPS205-tr1                 128s                 V-I          14      0      0
+sigVer-FIPS205-tr1                 128s                 V-E          14      0      0
+sigVer-FIPS205-tr1                 128s                 V-P          14      0      0
+backend=commoncrypto hooks=on elapsed=0.0 s total_fail=0
+file                               set                  kind       pass   fail   skip
+sigVer-FIPS205-tr1                 128f                 V-I          14      0      0
+sigVer-FIPS205-tr1                 128f                 V-E          14      0      0
+sigVer-FIPS205-tr1                 128f                 V-P          14      0      0
+backend=commoncrypto hooks=on elapsed=0.1 s total_fail=0
+file                               set                  kind       pass   fail   skip
+sigGen-FIPS205                     128s                 G-E          14      0      0
+sigGen-FIPS205                     128s                 G-P          24      0      0
+sigGen-FIPS205                     128s                 G-I          14      0      0
+backend=commoncrypto hooks=on elapsed=27.5 s total_fail=0
+file                               set                  kind       pass   fail   skip
+sigGen-FIPS205                     128f                 G-E          14      0      0
+sigGen-FIPS205                     128f                 G-P          24      0      0
+sigGen-FIPS205                     128f                 G-I          14      0      0
+backend=commoncrypto hooks=on elapsed=1.3 s total_fail=0
+file                               set                  kind       pass   fail   skip
+sigGen-FIPS205-tr1                 128s                 G-I          14      0      0
+sigGen-FIPS205-tr1                 128s                 G-E          14      0      0
+sigGen-FIPS205-tr1                 128s                 G-P          24      0      0
+backend=commoncrypto hooks=on elapsed=27.8 s total_fail=0
+file                               set                  kind       pass   fail   skip
+sigGen-FIPS205-tr1                 128f                 G-I          14      0      0
+sigGen-FIPS205-tr1                 128f                 G-E          14      0      0
+sigGen-FIPS205-tr1                 128f                 G-P          24      0      0
+backend=commoncrypto hooks=on elapsed=1.3 s total_fail=0
+file                               set                  kind       pass   fail   skip
+sigVer-FIPS205-tr1                 128-24               V-I          14      0      0
+sigVer-FIPS205-tr1                 128-24               V-E          14      0      0
+sigVer-FIPS205-tr1                 128-24               V-P          14      0      0
+backend=commoncrypto hooks=on elapsed=0.0 s total_fail=0

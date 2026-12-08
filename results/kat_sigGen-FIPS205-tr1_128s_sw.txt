@@ -1,0 +1,5 @@
+file                               set                  kind       pass   fail   skip
+sigGen-FIPS205-tr1                 128s                 G-I          14      0      0
+sigGen-FIPS205-tr1                 128s                 G-E          14      0      0
+sigGen-FIPS205-tr1                 128s                 G-P          24      0      0
+backend=sw hooks=on elapsed=32.7 s total_fail=0

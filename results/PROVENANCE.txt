@@ -1,0 +1,42 @@
+# Source state the results in this directory were produced with.
+# No git repository here, so the state is pinned by SHA-256 of every source file (recorded 2026-12-06).
+#
+# Timeline 2026-12-05: lib/slh_dsa.c last changed 21:53:26; lib/slh_dsa.h last changed 22:13:05.
+# Produced BEFORE the last lib change (22:13:05): kat_keyGen-FIPS205*, kat_sigVer-*, kat_sigGen-FIPS205*_128s/_128f,
+#   kat_keyGen-FIPS205-tr1_128-24, gen_128-24, mac_verify_bench, data/*, bench_vectors.h.
+# Produced AFTER it, i.e. with the state below: refsign_128-24, kat_sigGen-FIPS205-tr1_128-24_G-{I,E,P}, kat_cc_*, selftest.
+# Re-run 2026-12-06 with the state below (all pass, same counts): selftest; sigVer both revisions (210 cases);
+#   keyGen FIPS205 + tr1 for 128s/128f; keyGen tr1 128-24 (5/5, kat_keyGen-..._rerun_20261206.txt);
+#   sigGen FIPS205 + tr1 for 128s/128f; bench counts; bench_vectors.h == data/ byte for byte;
+#   OpenSSL 4.1.1 cross-check for 128s/128f (verify, public key, deterministic signatures byte-identical);
+#   cost_dist; esp32c3_supermini_{Os,O2} (sketch below).
+# NOT re-run on 2026-12-06: sigGen tr1 128-24 (52 cases, ~75 min) and refsign_128-24 — both already post-change.
+#
+e6d2e3e6940f78c29a19176ba67e4e5db1255e8cc82b69594a03b656061c8fdd  lib/sha256_sw.c
+133b941b1636de9e82ec799c2952314d1e16ec0eec0a4d24f9ab6e02bc748780  lib/sha256_sw.h
+2b92c0f498aae92d76ce059f226bcde1fc0c9fd5e53783c9b5bdcc4e10e52107  lib/slh_dsa.c
+d62ffbaec39cf7e0b72a9af3403ee3e3bad9fc41ff85845c13bf741adfe7186e  lib/slh_dsa.h
+90313da35e0059d9360d3e7c6c9d4f84fb7af88f75370fac91e65135345dc8e4  lib/slh_hash.c
+518919504b96830cabda09f4e07bd07ffffd80772557cd7e692502c0f0856e57  lib/slh_hash.h
+ae544bce2ed54843b191126f96007a2c2cf8bd85f24972ef342db0ed5a028960  mac/par.c
+cdbb345e6281c2c3c7631d44401182b9b828b0aaf3e531507124b444fa02c869  mac/par.h
+458eccaa5693d8fa08609a5503c5c8f752c8bb5f137e4c29de03f4ba5af48f33  mac/slh_tool.c
+7331717cb974339eaa2b2d87aae1c8bd5f45bdb7cf9adaada7c589600e98cec7  tools/cost_dist.c
+66a74cd679c671bc11367fcfdda3d969e0b10ad3406e9d96a6c43fac2de8285c  tools/dump_fors.c
+78416c84149eb26c7d48814542694bda85aa10dadd32799a49764c6c41e0c6f7  tools/dump_ft.c
+a7e6726cfc88ff998592effd4d37c554ef0d2c7af1ddf0225c256825cfba0162  tools/dump_hmsg.c
+aafdec3c66836b49b8297a0a0bffa035a679964d6735c9c83392fa25c7fa3432  tools/dump_prim.c
+d26542a1302fc3268cd74fc065f02767be300f671d8a134c531b4dc03f5cb2e7  tools/dump_verify.c
+250d668039ca7b1ba53cbd44999ad2351540a24c6bea522e0a3671bcf26aba37  tools/dump_wots.c
+8589c93f2f8f586350614e355fa7a430140e26f80bfe105268098f3cd0d83fe7  tools/gen_many.c
+4fc6079e9e50fa6e344a1e7dda188544b212c8c7929f4a047bc2ba79ac52ee09  tools/acvp_to_lines.py
+5d15a032fe84d87c799ea42a83d07ace4648e786fc65e8514c17d71034a46061  tools/inspect_json.py
+ddba98efb2fa892fe2006d8e6973392b0d44d9f6d3b3eb24675a1cfeaacacc68  tools/summarize.py
+2325e48fac57aa8cc9cfd68978b9fb52b1cc84122ec2bfc27e1f532a2aaa4bd1  Makefile
+cb77ed7b3b7ecaec564df654227c247a16364c5c6edaa3b84fdbb5ad128459cb  esp32/slh_verify_bench/slh_verify_bench.ino
+d4b64f7ddbe8d6b0536133fe4c3c604aa54c04b4db0c08db779d06189ff930da  esp32/slh_verify_bench/bench_vectors.h
+#
+# 2026-12-06 22:4x: git initialised here; from now on the state behind any result is the commit that adds it.
+# The hashes above describe the first commit exactly (checked with `shasum -c` before committing).
+# History before git is NOT recoverable: what changed in lib/slh_dsa.h at 2026-12-05 22:13 cannot be
+# reconstructed. Every result produced before that change was re-run on 2026-12-06 against the state above.

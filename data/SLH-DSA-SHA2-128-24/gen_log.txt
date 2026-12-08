@@ -1,0 +1,6 @@
+keygen key=A wall_s=49.960 threads=16 hooks=on from_disk=0 blocks=1220542464 backend=sw
+keygen key=B wall_s=54.509 threads=16 hooks=on from_disk=0 blocks=1220542464 backend=sw
+sign msg=0 wall_s=13.581 blocks=301990495 sig_bytes=3856 verify=PASS backend=sw threads=16 hooks=on
+sign msg=1 wall_s=13.383 blocks=301990495 sig_bytes=3856 verify=PASS backend=sw threads=16 hooks=on
+sign msg=2 wall_s=13.346 blocks=301990495 sig_bytes=3856 verify=PASS backend=sw threads=16 hooks=on
+refsign msg=0 wall_s=481.4 blocks=1522532356 threads=1 hooks=off backend=sw identical=YES

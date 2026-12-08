@@ -1,0 +1,17 @@
+sha256 sw           vector 0: PASS
+sha256 sw           vector 1: PASS
+sha256 sw           vector 2: PASS
+sha256 sw           1M x 'a' (chunked): PASS
+sha256 commoncrypto vector 0: PASS
+sha256 commoncrypto vector 1: PASS
+sha256 commoncrypto vector 2: PASS
+sha256 commoncrypto 1M x 'a' (chunked): PASS
+sha256 sw copy semantics: PASS
+set                      n   h   d  h'   a   k lg_w   m |   w len1 len2  len    sig
+SLH-DSA-SHA2-128s       16  63   7   9  12  14    4  30 |  16   32    3   35   7856
+SLH-DSA-SHA2-128f       16  66  22   3   6  33    4  34 |  16   32    3   35  17088
+SLH-DSA-SHA2-128-24     16  22   1  22  24   6    2  21 |   4   64    4   68   3856
+sig size SLH-DSA-SHA2-128s = 7856 (expected 7856): PASS
+sig size SLH-DSA-SHA2-128f = 17088 (expected 17088): PASS
+sig size SLH-DSA-SHA2-128-24 = 3856 (expected 3856): PASS
+selftest: PASS

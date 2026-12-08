@@ -1,0 +1,1 @@
+SLH-DSA-SHA2-128-24 reference sign (single thread, no hooks, backend=sw): 481.4 s, blocks=1522532356, identical to sig_0.bin: YES

@@ -1,0 +1,5 @@
+SLH-DSA-SHA2-128-24 keygen key=A: 49.960 s wall (threads=16, hooks=on, tree_from_disk=0), sha256 blocks=1220542464
+SLH-DSA-SHA2-128-24 keygen key=B: 54.509 s wall (threads=16, hooks=on, tree_from_disk=0), sha256 blocks=1220542464
+SLH-DSA-SHA2-128-24 sign msg=0: 13.581 s wall (blocks=301990495), sig=3856 bytes, verify=PASS (0.126 ms)
+SLH-DSA-SHA2-128-24 sign msg=1: 13.383 s wall (blocks=301990495), sig=3856 bytes, verify=PASS (0.100 ms)
+SLH-DSA-SHA2-128-24 sign msg=2: 13.346 s wall (blocks=301990495), sig=3856 bytes, verify=PASS (0.100 ms)

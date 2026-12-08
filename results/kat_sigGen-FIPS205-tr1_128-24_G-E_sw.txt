@@ -1,0 +1,17 @@
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=412 PASS (76.9 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=413 PASS (73.5 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=414 PASS (75.0 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=415 PASS (73.1 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=416 PASS (78.0 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=417 PASS (78.2 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=418 PASS (72.9 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=880 PASS (75.4 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=881 PASS (71.6 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=882 PASS (80.9 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=883 PASS (78.6 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=884 PASS (77.9 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=885 PASS (79.7 s)
+  progress: sigGen-FIPS205-tr1 128-24 G-E tcId=886 PASS (81.6 s)
+file                               set                  kind       pass   fail   skip
+sigGen-FIPS205-tr1                 128-24               G-E          14      0      0
+backend=sw hooks=on elapsed=1073.2 s total_fail=0

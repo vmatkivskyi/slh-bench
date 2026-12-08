@@ -1,0 +1,9 @@
+SHA-256 overhead benchmark on ESP32-C3 rev 4, cpu_mhz=160, iters=2000
+reference_thash=2065de388a07073878efb5e0185305bd
+RESULT path=sw_compress cycles_per_compression=6072.7 total_cycles=12145414 compressions=2000 note=compression_function_only
+RESULT path=sw_thash cycles_per_compression=6583.1 total_cycles=13166154 compressions=2000 check=PASS
+RESULT path=mbedtls_thash cycles_per_compression=3027.0 total_cycles=6054091 compressions=2000 check=PASS
+RESULT path=mbedtls_bulk cycles_per_compression=150.3 total_cycles=38627 compressions=257 check=PASS note=one_call_16KiB
+RESULT path=hw_direct cycles_per_compression=713.2 total_cycles=1426411 compressions=2000 check=PASS note=acquired_once
+SUMMARY failures=0 ALL CHECKS PASSED
+Send any character to run again.

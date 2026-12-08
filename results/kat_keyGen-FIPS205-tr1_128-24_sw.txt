@@ -1,0 +1,9 @@
+  progress: keyGen-FIPS205-tr1 128-24 K tcId=136 PASS (58.3 s)
+  progress: keyGen-FIPS205-tr1 128-24 K tcId=137 PASS (65.9 s)
+  progress: keyGen-FIPS205-tr1 128-24 K tcId=138 PASS (56.7 s)
+  progress: keyGen-FIPS205-tr1 128-24 K tcId=139 PASS (55.1 s)
+  progress: keyGen-FIPS205-tr1 128-24 K tcId=140 PASS (54.0 s)
+file                               set                  kind       pass   fail   skip
+keyGen-FIPS205-tr1                 128-24               K             5      0      0
+backend=sw hooks=on elapsed=289.9 s total_fail=0
+./build/slh_tool kat kat/keyGen-FIPS205-tr1.lines --backend sw --set 128-24    4070.89s user 14.63s system 1408% cpu 4:49.96 total

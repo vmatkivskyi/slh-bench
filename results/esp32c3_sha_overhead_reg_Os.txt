@@ -1,0 +1,15 @@
+SHA-256 overhead benchmark on ESP32-C3 rev 4, cpu_mhz=160, iters=2000
+reference_thash=2065de388a07073878efb5e0185305bd
+RESULT path=sw_compress cycles_per_compression=6262.2 total_cycles=12524411 compressions=2000 note=compression_function_only
+RESULT path=sw_thash cycles_per_compression=6903.6 total_cycles=13807123 compressions=2000 check=PASS
+RESULT path=mbedtls_thash cycles_per_compression=3026.8 total_cycles=6053696 compressions=2000 check=PASS
+RESULT path=mbedtls_bulk cycles_per_compression=152.6 total_cycles=39206 compressions=257 check=PASS note=one_call_16KiB
+RESULT path=hw_direct cycles_per_compression=712.2 total_cycles=1424329 compressions=2000 check=PASS note=acquired_once
+RESULT path=hw_ll_read8 cycles_per_compression=654.0 total_cycles=1307930 compressions=2000 check=PASS note=inline_register_helpers
+RESULT path=hw_ll_read4 cycles_per_compression=598.1 total_cycles=1196256 compressions=2000 check=PASS note=inline_register_helpers
+RESULT path=reg_write cycles_per_access=18.9 accesses=64000 note=text_registers_no_compression
+RESULT path=reg_read cycles_per_access=15.5 accesses=64000 note=state_registers_no_compression
+RESULT path=busy_polls polls_per_compression=5.00 check=PASS
+RESULT path=text_retention first=match second_without_rewrite=match note=text_registers_keep_the_block
+SUMMARY failures=0 ALL CHECKS PASSED
+Send any character to run again.

@@ -13,7 +13,12 @@
 #include "esp_cpu.h"
 #include "mbedtls/sha256.h"
 #include "sha/sha_core.h"
+#include "hal/sha_ll.h"
 #include "src/sha256_sw.h"
+#if !defined(SHA_TEXT_BASE) && defined(SHA_M_MEM)
+/* ESP32-C6 and later call the message registers SHA_M_MEM (same offset 0x80 from the SHA base as on the C3). */
+#define SHA_TEXT_BASE SHA_M_MEM
+#endif
 
 #define ITERS 2000
 #define BULK_BYTES 16384
@@ -131,6 +136,146 @@ static void run_all() {
     g_fail += !ok;
     if (!ok) hex16("hw_direct_got", out);
     report("hw_direct", c1 - c0, ITERS, ok ? "check=PASS note=acquired_once" : "check=FAIL");
+  }
+  // 6./7. hw_ll: the same through the inline hal/sha_ll.h helpers, reading all 8 state words or only the 4 that
+  // a 16-byte truncated output needs
+  for (int words = 8; words >= 4; words -= 4) {
+    uint8_t mid[32] __attribute__((aligned(4)));
+    uint8_t blkw[64] __attribute__((aligned(4)));
+    uint8_t outw[32] __attribute__((aligned(4))) = {0};
+    memcpy(blkw, blk2, 64);
+    esp_sha_acquire_hardware();
+    esp_sha_set_mode(SHA2_256);
+    esp_sha_block(SHA2_256, seedblk, true);
+    esp_sha_read_digest_state(SHA2_256, mid);
+    uint32_t c0 = esp_cpu_get_cycle_count();
+    for (int i = 0; i < ITERS; i++) {
+      sha_ll_write_digest(SHA2_256, mid, 8);
+      sha_ll_fill_text_block(blkw, 16);
+      sha_ll_continue_block(SHA2_256);
+      while (sha_ll_busy()) {
+      }
+      sha_ll_read_digest(SHA2_256, outw, words);
+    }
+    uint32_t c1 = esp_cpu_get_cycle_count();
+    esp_sha_release_hardware();
+    int ok = memcmp(outw, ref, words * 4) == 0;
+    g_fail += !ok;
+    if (!ok) hex16("hw_ll_got", outw);
+    report(words == 8 ? "hw_ll_read8" : "hw_ll_read4", c1 - c0, ITERS,
+           ok ? "check=PASS note=inline_register_helpers" : "check=FAIL");
+  }
+  // 8./9. Cost of one peripheral register access, without starting a compression: 32 writes to the text
+  // registers, then 32 reads of the state registers (the peripheral is held, nothing else uses it).
+  {
+    uint8_t blkw[64] __attribute__((aligned(4)));
+    uint8_t st[32] __attribute__((aligned(4)));
+    memcpy(blkw, blk2, 64);
+    esp_sha_acquire_hardware();
+    esp_sha_set_mode(SHA2_256);
+    uint32_t c0 = esp_cpu_get_cycle_count();
+    for (int i = 0; i < ITERS; i++) {
+      sha_ll_fill_text_block(blkw, 16);
+      sha_ll_fill_text_block(blkw, 16);
+    }
+    uint32_t c1 = esp_cpu_get_cycle_count();
+    for (int i = 0; i < ITERS; i++) {
+      sha_ll_read_digest(SHA2_256, st, 8);
+      sha_ll_read_digest(SHA2_256, st, 8);
+      sha_ll_read_digest(SHA2_256, st, 8);
+      sha_ll_read_digest(SHA2_256, st, 8);
+    }
+    uint32_t c2 = esp_cpu_get_cycle_count();
+    esp_sha_release_hardware();
+    Serial.printf("RESULT path=reg_write cycles_per_access=%.1f accesses=%lu note=text_registers_no_compression\n",
+                  (double)(c1 - c0) / (32.0 * ITERS), (unsigned long)(32 * ITERS));
+    Serial.printf("RESULT path=reg_read cycles_per_access=%.1f accesses=%lu note=state_registers_no_compression\n",
+                  (double)(c2 - c1) / (32.0 * ITERS), (unsigned long)(32 * ITERS));
+  }
+  // 10. How often the busy flag is polled per compression on the inline path.
+  {
+    uint8_t mid[32] __attribute__((aligned(4)));
+    uint8_t blkw[64] __attribute__((aligned(4)));
+    uint8_t outw[32] __attribute__((aligned(4)));
+    memcpy(blkw, blk2, 64);
+    esp_sha_acquire_hardware();
+    esp_sha_set_mode(SHA2_256);
+    esp_sha_block(SHA2_256, seedblk, true);
+    esp_sha_read_digest_state(SHA2_256, mid);
+    uint32_t polls = 0;
+    for (int i = 0; i < ITERS; i++) {
+      sha_ll_write_digest(SHA2_256, mid, 8);
+      sha_ll_fill_text_block(blkw, 16);
+      sha_ll_continue_block(SHA2_256);
+      while (sha_ll_busy()) {
+        polls++;
+      }
+      sha_ll_read_digest(SHA2_256, outw, 8);
+    }
+    esp_sha_release_hardware();
+    int ok = memcmp(outw, ref, 32) == 0;
+    g_fail += !ok;
+    Serial.printf("RESULT path=busy_polls polls_per_compression=%.2f %s\n", (double)polls / ITERS,
+                  ok ? "check=PASS" : "check=FAIL");
+  }
+  // 11. Do the text registers keep the block after a compression? Compress once with the block written, then
+  // again from the same state WITHOUT rewriting the block, and compare both with the software reference.
+  {
+    uint8_t mid[32] __attribute__((aligned(4)));
+    uint8_t blkw[64] __attribute__((aligned(4)));
+    uint8_t o1[32] __attribute__((aligned(4))), o2[32] __attribute__((aligned(4)));
+    memcpy(blkw, blk2, 64);
+    esp_sha_acquire_hardware();
+    esp_sha_set_mode(SHA2_256);
+    esp_sha_block(SHA2_256, seedblk, true);
+    esp_sha_read_digest_state(SHA2_256, mid);
+    sha_ll_write_digest(SHA2_256, mid, 8);
+    sha_ll_fill_text_block(blkw, 16);
+    sha_ll_continue_block(SHA2_256);
+    while (sha_ll_busy()) {
+    }
+    sha_ll_read_digest(SHA2_256, o1, 8);
+    sha_ll_write_digest(SHA2_256, mid, 8);
+    sha_ll_continue_block(SHA2_256);  // no sha_ll_fill_text_block here
+    while (sha_ll_busy()) {
+    }
+    sha_ll_read_digest(SHA2_256, o2, 8);
+    esp_sha_release_hardware();
+    int first_ok = memcmp(o1, ref, 32) == 0;
+    int kept = memcmp(o2, ref, 32) == 0;
+    g_fail += !first_ok;
+    Serial.printf("RESULT path=text_retention first=%s second_without_rewrite=%s note=%s\n",
+                  first_ok ? "match" : "MISMATCH", kept ? "match" : "differs",
+                  kept ? "text_registers_keep_the_block" : "text_registers_do_not_keep_the_block");
+  }
+  // 12. The hw-ll-2 chain continuation in isolation: state, only block words 4..9 (the block itself does not
+  // change here, so the result must still match), continue, wait, read 4 state words.
+  {
+    uint8_t mid[32] __attribute__((aligned(4)));
+    uint8_t blkw[64] __attribute__((aligned(4)));
+    uint8_t outw[32] __attribute__((aligned(4))) = {0};
+    memcpy(blkw, blk2, 64);
+    const uint32_t *w = (const uint32_t *)blkw;
+    esp_sha_acquire_hardware();
+    esp_sha_set_mode(SHA2_256);
+    esp_sha_block(SHA2_256, seedblk, true);
+    esp_sha_read_digest_state(SHA2_256, mid);
+    sha_ll_fill_text_block(blkw, 16);
+    uint32_t c0 = esp_cpu_get_cycle_count();
+    for (int i = 0; i < ITERS; i++) {
+      sha_ll_write_digest(SHA2_256, mid, 8);
+      for (int j = 4; j < 10; j++) REG_WRITE(SHA_TEXT_BASE + 4 * j, w[j]);
+      sha_ll_continue_block(SHA2_256);
+      while (sha_ll_busy()) {
+      }
+      sha_ll_read_digest(SHA2_256, outw, 4);
+    }
+    uint32_t c1 = esp_cpu_get_cycle_count();
+    esp_sha_release_hardware();
+    int ok = memcmp(outw, ref, 16) == 0;
+    g_fail += !ok;
+    if (!ok) hex16("hw_ll_cont6_got", outw);
+    report("hw_ll_cont6", c1 - c0, ITERS, ok ? "check=PASS note=state8_text6_read4" : "check=FAIL");
   }
   Serial.printf("SUMMARY failures=%d %s\n", g_fail, g_fail ? "SOME CHECKS FAILED" : "ALL CHECKS PASSED");
   Serial.println("Send any character to run again.");

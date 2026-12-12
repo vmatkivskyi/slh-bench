@@ -1,0 +1,17 @@
+# 2026-12-12, paper v2 measurements, ESP32-C3 Super Mini P4 of 4 (chip revision v0.4; P1..P4 are the same four boards as b1..b4, labelled in plug-in order), slh-bench ff410d0, esp32/sha_overhead_bench, -O2 -falign-functions=4
+SHA-256 overhead benchmark on ESP32-C3 rev 4, cpu_mhz=160, iters=2000
+reference_thash=2065de388a07073878efb5e0185305bd
+RESULT path=sw_compress cycles_per_compression=6021.8 total_cycles=12043533 compressions=2000 note=compression_function_only
+RESULT path=sw_thash cycles_per_compression=6534.2 total_cycles=13068304 compressions=2000 check=PASS
+RESULT path=mbedtls_thash cycles_per_compression=3029.6 total_cycles=6059276 compressions=2000 check=PASS
+RESULT path=mbedtls_bulk cycles_per_compression=149.6 total_cycles=38451 compressions=257 check=PASS note=one_call_16KiB
+RESULT path=hw_direct cycles_per_compression=712.6 total_cycles=1425129 compressions=2000 check=PASS note=acquired_once
+RESULT path=hw_ll_read8 cycles_per_compression=539.0 total_cycles=1078005 compressions=2000 check=PASS note=inline_register_helpers
+RESULT path=hw_ll_read4 cycles_per_compression=483.1 total_cycles=966261 compressions=2000 check=PASS note=inline_register_helpers
+RESULT path=reg_write cycles_per_access=14.2 accesses=64000 note=text_registers_no_compression
+RESULT path=reg_read cycles_per_access=14.2 accesses=64000 note=state_registers_no_compression
+RESULT path=busy_polls polls_per_compression=6.99 check=PASS
+RESULT path=text_retention first=match second_without_rewrite=match note=text_registers_keep_the_block
+RESULT path=hw_ll_cont6 cycles_per_compression=320.1 total_cycles=640138 compressions=2000 check=PASS note=state8_text6_read4
+SUMMARY failures=0 ALL CHECKS PASSED
+Send any character to run again.

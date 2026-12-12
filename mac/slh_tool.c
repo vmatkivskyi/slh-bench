@@ -41,6 +41,8 @@ static uint8_t *unhex(const char *s, size_t *len) {
 static const slh_hash_backend *backend_by_name(const char *n) {
     if (!n || strcmp(n, "sw") == 0) return &slh_hash_sw;
     if (strcmp(n, "sw-1b") == 0) return &slh_hash_sw1b;
+    if (strcmp(n, "sw-1b-cont") == 0) return &slh_hash_sw1bcont;
+    if (strcmp(n, "sw-1b-chain") == 0) return &slh_hash_sw1bchain;
 #ifdef SLH_HAVE_COMMONCRYPTO
     if (strcmp(n, "cc") == 0 || strcmp(n, "commoncrypto") == 0) return &slh_hash_cc;
 #endif
@@ -192,6 +194,11 @@ static tally *get_tally(const char *file, const char *set, const char *kind) {
     snprintf(key, sizeof key, "%s|%s|%s", file, set, kind);
     for (int i = 0; i < ntallies; i++)
         if (strcmp(tallies[i].key, key) == 0) return &tallies[i];
+    if (ntallies == (int)(sizeof tallies / sizeof tallies[0])) {
+        /* A real vector file has a few dozen (file, set, kind) groups; more means a malformed or hostile input. */
+        fprintf(stderr, "too many (file, set, kind) groups (limit %d), refusing the input\n", ntallies);
+        exit(2);
+    }
     strcpy(tallies[ntallies].key, key);
     return &tallies[ntallies++];
 }
@@ -224,7 +231,19 @@ static int cmd_kat(int argc, char **argv) {
         for (char *t = strtok_r(line, " ", &save); t && nt < 16; t = strtok_r(NULL, " ", &save)) tok[nt++] = t;
         if (nt == 0) continue;
         if (strcmp(tok[0], "F") == 0) {
+            if (nt != 2) {
+                fprintf(stderr, "malformed F line, tokens=%d\n", nt);
+                total_fail++;
+                continue;
+            }
             snprintf(file, sizeof file, "%s", tok[1]);
+            continue;
+        }
+        /* tok[1] (set), tok[2] (tcId) and, except for K lines, tok[3] (mode) are read below before the per-kind
+           token count is checked, so a short line must stop here. */
+        if (nt < 3 || (tok[0][0] != 'K' && nt < 4)) {
+            fprintf(stderr, "malformed line kind=%s tokens=%d\n", tok[0], nt);
+            total_fail++;
             continue;
         }
         const slh_params *p = slh_params_get(tok[1]);

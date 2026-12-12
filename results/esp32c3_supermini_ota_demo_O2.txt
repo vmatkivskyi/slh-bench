@@ -1,0 +1,1008 @@
+built v1a: Sketch uses 322756 bytes
+built v2a: Sketch uses 322760 bytes
+built v3b: Sketch uses 322760 bytes
+built v4b: Sketch uses 322760 bytes
+wrote <work_dir>/p_v2_signA.pkg: version 2, image 322912 B, signature 7856 B, sha256(image) bf4ea4eb05ab9752...
+wrote <work_dir>/p_v3_signA.pkg: version 3, image 322912 B, signature 7856 B, sha256(image) 68435fd885da7cf0...
+wrote <work_dir>/p_v3_signB.pkg: version 3, image 322912 B, signature 7856 B, sha256(image) 68435fd885da7cf0...
+<work_dir>/v2a.bin: version tag differs (found 1, tag version 2), signed version 3
+signing anyway (--allow-version-mismatch, test package)
+wrote <work_dir>/p_v2img_as_v3_signA.pkg: version 3, image 322912 B, signature 7856 B, sha256(image) bf4ea4eb05ab9752...
+wrote <work_dir>/p_v1_signA.pkg: version 1, image 322912 B, signature 7856 B, sha256(image) e7e6393ca51b9e0f...
+wrote <work_dir>/p_v4_signA.pkg: version 4, image 322912 B, signature 7856 B, sha256(image) 89771d75bc562a5a...
+wrote <work_dir>/p_v4_signB.pkg: version 4, image 322912 B, signature 7856 B, sha256(image) 89771d75bc562a5a...
+corrupted packages written
+=== p_v2_signA.pkg (expect accepted)
+board: READY fw_version=1 key=A set=128s max_version=1 partition=app0
+board: READY fw_version=1 key=A set=128s max_version=1 partition=app0
+board: GO
+board: ACK 4096
+board: ACK 8192
+board: ACK 12288
+board: ACK 16384
+board: ACK 20480
+board: ACK 24576
+board: ACK 28672
+board: ACK 32768
+board: ACK 36864
+board: ACK 40960
+board: ACK 45056
+board: ACK 49152
+board: ACK 53248
+board: ACK 57344
+board: ACK 61440
+board: ACK 65536
+board: ACK 69632
+board: ACK 73728
+board: ACK 77824
+board: ACK 81920
+board: ACK 86016
+board: ACK 90112
+board: ACK 94208
+board: ACK 98304
+board: ACK 102400
+board: ACK 106496
+board: ACK 110592
+board: ACK 114688
+board: ACK 118784
+board: ACK 122880
+board: ACK 126976
+board: ACK 131072
+board: ACK 135168
+board: ACK 139264
+board: ACK 143360
+board: ACK 147456
+board: ACK 151552
+board: ACK 155648
+board: ACK 159744
+board: ACK 163840
+board: ACK 167936
+board: ACK 172032
+board: ACK 176128
+board: ACK 180224
+board: ACK 184320
+board: ACK 188416
+board: ACK 192512
+board: ACK 196608
+board: ACK 200704
+board: ACK 204800
+board: ACK 208896
+board: ACK 212992
+board: ACK 217088
+board: ACK 221184
+board: ACK 225280
+board: ACK 229376
+board: ACK 233472
+board: ACK 237568
+board: ACK 241664
+board: ACK 245760
+board: ACK 249856
+board: ACK 253952
+board: ACK 258048
+board: ACK 262144
+board: ACK 266240
+board: ACK 270336
+board: ACK 274432
+board: ACK 278528
+board: ACK 282624
+board: ACK 286720
+board: ACK 290816
+board: ACK 294912
+board: ACK 299008
+board: ACK 303104
+board: ACK 307200
+board: ACK 311296
+board: ACK 315392
+board: ACK 319488
+board: ACK 323584
+board: ACK 327680
+board: ACK 330788
+board: VERIFY signature=valid version=2 image_bytes=322912 tag_count=1 tag_version=2 readback_ms=61.23 verify_ms=12.46 compressions=2244
+board: RESULT ota=accepted version=2
+board: REBOOT
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+EXPECT accepted -> PASS
+=== x_v3_image_byte_flipped.pkg (expect denied:signature)
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+board: GO
+board: ACK 4096
+board: ACK 8192
+board: ACK 12288
+board: ACK 16384
+board: ACK 20480
+board: ACK 24576
+board: ACK 28672
+board: ACK 32768
+board: ACK 36864
+board: ACK 40960
+board: ACK 45056
+board: ACK 49152
+board: ACK 53248
+board: ACK 57344
+board: ACK 61440
+board: ACK 65536
+board: ACK 69632
+board: ACK 73728
+board: ACK 77824
+board: ACK 81920
+board: ACK 86016
+board: ACK 90112
+board: ACK 94208
+board: ACK 98304
+board: ACK 102400
+board: ACK 106496
+board: ACK 110592
+board: ACK 114688
+board: ACK 118784
+board: ACK 122880
+board: ACK 126976
+board: ACK 131072
+board: ACK 135168
+board: ACK 139264
+board: ACK 143360
+board: ACK 147456
+board: ACK 151552
+board: ACK 155648
+board: ACK 159744
+board: ACK 163840
+board: ACK 167936
+board: ACK 172032
+board: ACK 176128
+board: ACK 180224
+board: ACK 184320
+board: ACK 188416
+board: ACK 192512
+board: ACK 196608
+board: ACK 200704
+board: ACK 204800
+board: ACK 208896
+board: ACK 212992
+board: ACK 217088
+board: ACK 221184
+board: ACK 225280
+board: ACK 229376
+board: ACK 233472
+board: ACK 237568
+board: ACK 241664
+board: ACK 245760
+board: ACK 249856
+board: ACK 253952
+board: ACK 258048
+board: ACK 262144
+board: ACK 266240
+board: ACK 270336
+board: ACK 274432
+board: ACK 278528
+board: ACK 282624
+board: ACK 286720
+board: ACK 290816
+board: ACK 294912
+board: ACK 299008
+board: ACK 303104
+board: ACK 307200
+board: ACK 311296
+board: ACK 315392
+board: ACK 319488
+board: ACK 323584
+board: ACK 327680
+board: ACK 330788
+board: VERIFY signature=invalid version=3 image_bytes=322912 tag_count=1 tag_version=3 readback_ms=61.23 verify_ms=11.89 compressions=2139
+board: RESULT ota=denied reason=signature
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+EXPECT denied:signature -> PASS
+=== x_v3_sig_byte_flipped.pkg (expect denied:signature)
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+board: GO
+board: ACK 4096
+board: ACK 8192
+board: ACK 12288
+board: ACK 16384
+board: ACK 20480
+board: ACK 24576
+board: ACK 28672
+board: ACK 32768
+board: ACK 36864
+board: ACK 40960
+board: ACK 45056
+board: ACK 49152
+board: ACK 53248
+board: ACK 57344
+board: ACK 61440
+board: ACK 65536
+board: ACK 69632
+board: ACK 73728
+board: ACK 77824
+board: ACK 81920
+board: ACK 86016
+board: ACK 90112
+board: ACK 94208
+board: ACK 98304
+board: ACK 102400
+board: ACK 106496
+board: ACK 110592
+board: ACK 114688
+board: ACK 118784
+board: ACK 122880
+board: ACK 126976
+board: ACK 131072
+board: ACK 135168
+board: ACK 139264
+board: ACK 143360
+board: ACK 147456
+board: ACK 151552
+board: ACK 155648
+board: ACK 159744
+board: ACK 163840
+board: ACK 167936
+board: ACK 172032
+board: ACK 176128
+board: ACK 180224
+board: ACK 184320
+board: ACK 188416
+board: ACK 192512
+board: ACK 196608
+board: ACK 200704
+board: ACK 204800
+board: ACK 208896
+board: ACK 212992
+board: ACK 217088
+board: ACK 221184
+board: ACK 225280
+board: ACK 229376
+board: ACK 233472
+board: ACK 237568
+board: ACK 241664
+board: ACK 245760
+board: ACK 249856
+board: ACK 253952
+board: ACK 258048
+board: ACK 262144
+board: ACK 266240
+board: ACK 270336
+board: ACK 274432
+board: ACK 278528
+board: ACK 282624
+board: ACK 286720
+board: ACK 290816
+board: ACK 294912
+board: ACK 299008
+board: ACK 303104
+board: ACK 307200
+board: ACK 311296
+board: ACK 315392
+board: ACK 319488
+board: ACK 323584
+board: ACK 327680
+board: ACK 330788
+board: VERIFY signature=invalid version=3 image_bytes=322912 tag_count=1 tag_version=3 readback_ms=61.08 verify_ms=11.71 compressions=2109
+board: RESULT ota=denied reason=signature
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+EXPECT denied:signature -> PASS
+=== p_v3_signB.pkg (expect denied:signature)
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+board: GO
+board: ACK 4096
+board: ACK 8192
+board: ACK 12288
+board: ACK 16384
+board: ACK 20480
+board: ACK 24576
+board: ACK 28672
+board: ACK 32768
+board: ACK 36864
+board: ACK 40960
+board: ACK 45056
+board: ACK 49152
+board: ACK 53248
+board: ACK 57344
+board: ACK 61440
+board: ACK 65536
+board: ACK 69632
+board: ACK 73728
+board: ACK 77824
+board: ACK 81920
+board: ACK 86016
+board: ACK 90112
+board: ACK 94208
+board: ACK 98304
+board: ACK 102400
+board: ACK 106496
+board: ACK 110592
+board: ACK 114688
+board: ACK 118784
+board: ACK 122880
+board: ACK 126976
+board: ACK 131072
+board: ACK 135168
+board: ACK 139264
+board: ACK 143360
+board: ACK 147456
+board: ACK 151552
+board: ACK 155648
+board: ACK 159744
+board: ACK 163840
+board: ACK 167936
+board: ACK 172032
+board: ACK 176128
+board: ACK 180224
+board: ACK 184320
+board: ACK 188416
+board: ACK 192512
+board: ACK 196608
+board: ACK 200704
+board: ACK 204800
+board: ACK 208896
+board: ACK 212992
+board: ACK 217088
+board: ACK 221184
+board: ACK 225280
+board: ACK 229376
+board: ACK 233472
+board: ACK 237568
+board: ACK 241664
+board: ACK 245760
+board: ACK 249856
+board: ACK 253952
+board: ACK 258048
+board: ACK 262144
+board: ACK 266240
+board: ACK 270336
+board: ACK 274432
+board: ACK 278528
+board: ACK 282624
+board: ACK 286720
+board: ACK 290816
+board: ACK 294912
+board: ACK 299008
+board: ACK 303104
+board: ACK 307200
+board: ACK 311296
+board: ACK 315392
+board: ACK 319488
+board: ACK 323584
+board: ACK 327680
+board: ACK 330788
+board: VERIFY signature=invalid version=3 image_bytes=322912 tag_count=1 tag_version=3 readback_ms=61.10 verify_ms=12.54 compressions=2259
+board: RESULT ota=denied reason=signature
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+EXPECT denied:signature -> PASS
+=== x_sig_of_other_image.pkg (expect denied:signature)
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+board: GO
+board: ACK 4096
+board: ACK 8192
+board: ACK 12288
+board: ACK 16384
+board: ACK 20480
+board: ACK 24576
+board: ACK 28672
+board: ACK 32768
+board: ACK 36864
+board: ACK 40960
+board: ACK 45056
+board: ACK 49152
+board: ACK 53248
+board: ACK 57344
+board: ACK 61440
+board: ACK 65536
+board: ACK 69632
+board: ACK 73728
+board: ACK 77824
+board: ACK 81920
+board: ACK 86016
+board: ACK 90112
+board: ACK 94208
+board: ACK 98304
+board: ACK 102400
+board: ACK 106496
+board: ACK 110592
+board: ACK 114688
+board: ACK 118784
+board: ACK 122880
+board: ACK 126976
+board: ACK 131072
+board: ACK 135168
+board: ACK 139264
+board: ACK 143360
+board: ACK 147456
+board: ACK 151552
+board: ACK 155648
+board: ACK 159744
+board: ACK 163840
+board: ACK 167936
+board: ACK 172032
+board: ACK 176128
+board: ACK 180224
+board: ACK 184320
+board: ACK 188416
+board: ACK 192512
+board: ACK 196608
+board: ACK 200704
+board: ACK 204800
+board: ACK 208896
+board: ACK 212992
+board: ACK 217088
+board: ACK 221184
+board: ACK 225280
+board: ACK 229376
+board: ACK 233472
+board: ACK 237568
+board: ACK 241664
+board: ACK 245760
+board: ACK 249856
+board: ACK 253952
+board: ACK 258048
+board: ACK 262144
+board: ACK 266240
+board: ACK 270336
+board: ACK 274432
+board: ACK 278528
+board: ACK 282624
+board: ACK 286720
+board: ACK 290816
+board: ACK 294912
+board: ACK 299008
+board: ACK 303104
+board: ACK 307200
+board: ACK 311296
+board: ACK 315392
+board: ACK 319488
+board: ACK 323584
+board: ACK 327680
+board: ACK 330788
+board: VERIFY signature=invalid version=3 image_bytes=322912 tag_count=1 tag_version=3 readback_ms=61.08 verify_ms=10.82 compressions=1944
+board: RESULT ota=denied reason=signature
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+EXPECT denied:signature -> PASS
+=== p_v2img_as_v3_signA.pkg (expect denied:version_mismatch)
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+board: GO
+board: ACK 4096
+board: ACK 8192
+board: ACK 12288
+board: ACK 16384
+board: ACK 20480
+board: ACK 24576
+board: ACK 28672
+board: ACK 32768
+board: ACK 36864
+board: ACK 40960
+board: ACK 45056
+board: ACK 49152
+board: ACK 53248
+board: ACK 57344
+board: ACK 61440
+board: ACK 65536
+board: ACK 69632
+board: ACK 73728
+board: ACK 77824
+board: ACK 81920
+board: ACK 86016
+board: ACK 90112
+board: ACK 94208
+board: ACK 98304
+board: ACK 102400
+board: ACK 106496
+board: ACK 110592
+board: ACK 114688
+board: ACK 118784
+board: ACK 122880
+board: ACK 126976
+board: ACK 131072
+board: ACK 135168
+board: ACK 139264
+board: ACK 143360
+board: ACK 147456
+board: ACK 151552
+board: ACK 155648
+board: ACK 159744
+board: ACK 163840
+board: ACK 167936
+board: ACK 172032
+board: ACK 176128
+board: ACK 180224
+board: ACK 184320
+board: ACK 188416
+board: ACK 192512
+board: ACK 196608
+board: ACK 200704
+board: ACK 204800
+board: ACK 208896
+board: ACK 212992
+board: ACK 217088
+board: ACK 221184
+board: ACK 225280
+board: ACK 229376
+board: ACK 233472
+board: ACK 237568
+board: ACK 241664
+board: ACK 245760
+board: ACK 249856
+board: ACK 253952
+board: ACK 258048
+board: ACK 262144
+board: ACK 266240
+board: ACK 270336
+board: ACK 274432
+board: ACK 278528
+board: ACK 282624
+board: ACK 286720
+board: ACK 290816
+board: ACK 294912
+board: ACK 299008
+board: ACK 303104
+board: ACK 307200
+board: ACK 311296
+board: ACK 315392
+board: ACK 319488
+board: ACK 323584
+board: ACK 327680
+board: ACK 330788
+board: VERIFY signature=valid version=3 image_bytes=322912 tag_count=1 tag_version=2 readback_ms=61.09 verify_ms=12.13 compressions=2184
+board: RESULT ota=denied reason=version_mismatch
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+EXPECT denied:version_mismatch -> PASS
+=== p_v1_signA.pkg (expect denied:rollback)
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+board: GO
+board: ACK 4096
+board: ACK 8192
+board: ACK 12288
+board: ACK 16384
+board: ACK 20480
+board: ACK 24576
+board: ACK 28672
+board: ACK 32768
+board: ACK 36864
+board: ACK 40960
+board: ACK 45056
+board: ACK 49152
+board: ACK 53248
+board: ACK 57344
+board: ACK 61440
+board: ACK 65536
+board: ACK 69632
+board: ACK 73728
+board: ACK 77824
+board: ACK 81920
+board: ACK 86016
+board: ACK 90112
+board: ACK 94208
+board: ACK 98304
+board: ACK 102400
+board: ACK 106496
+board: ACK 110592
+board: ACK 114688
+board: ACK 118784
+board: ACK 122880
+board: ACK 126976
+board: ACK 131072
+board: ACK 135168
+board: ACK 139264
+board: ACK 143360
+board: ACK 147456
+board: ACK 151552
+board: ACK 155648
+board: ACK 159744
+board: ACK 163840
+board: ACK 167936
+board: ACK 172032
+board: ACK 176128
+board: ACK 180224
+board: ACK 184320
+board: ACK 188416
+board: ACK 192512
+board: ACK 196608
+board: ACK 200704
+board: ACK 204800
+board: ACK 208896
+board: ACK 212992
+board: ACK 217088
+board: ACK 221184
+board: ACK 225280
+board: ACK 229376
+board: ACK 233472
+board: ACK 237568
+board: ACK 241664
+board: ACK 245760
+board: ACK 249856
+board: ACK 253952
+board: ACK 258048
+board: ACK 262144
+board: ACK 266240
+board: ACK 270336
+board: ACK 274432
+board: ACK 278528
+board: ACK 282624
+board: ACK 286720
+board: ACK 290816
+board: ACK 294912
+board: ACK 299008
+board: ACK 303104
+board: ACK 307200
+board: ACK 311296
+board: ACK 315392
+board: ACK 319488
+board: ACK 323584
+board: ACK 327680
+board: ACK 330788
+board: VERIFY signature=valid version=1 image_bytes=322912 tag_count=1 tag_version=1 readback_ms=61.09 verify_ms=12.21 compressions=2199
+board: RESULT ota=denied reason=rollback
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+EXPECT denied:rollback -> PASS
+=== p_v2_signA.pkg (expect denied:rollback)
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+board: GO
+board: ACK 4096
+board: ACK 8192
+board: ACK 12288
+board: ACK 16384
+board: ACK 20480
+board: ACK 24576
+board: ACK 28672
+board: ACK 32768
+board: ACK 36864
+board: ACK 40960
+board: ACK 45056
+board: ACK 49152
+board: ACK 53248
+board: ACK 57344
+board: ACK 61440
+board: ACK 65536
+board: ACK 69632
+board: ACK 73728
+board: ACK 77824
+board: ACK 81920
+board: ACK 86016
+board: ACK 90112
+board: ACK 94208
+board: ACK 98304
+board: ACK 102400
+board: ACK 106496
+board: ACK 110592
+board: ACK 114688
+board: ACK 118784
+board: ACK 122880
+board: ACK 126976
+board: ACK 131072
+board: ACK 135168
+board: ACK 139264
+board: ACK 143360
+board: ACK 147456
+board: ACK 151552
+board: ACK 155648
+board: ACK 159744
+board: ACK 163840
+board: ACK 167936
+board: ACK 172032
+board: ACK 176128
+board: ACK 180224
+board: ACK 184320
+board: ACK 188416
+board: ACK 192512
+board: ACK 196608
+board: ACK 200704
+board: ACK 204800
+board: ACK 208896
+board: ACK 212992
+board: ACK 217088
+board: ACK 221184
+board: ACK 225280
+board: ACK 229376
+board: ACK 233472
+board: ACK 237568
+board: ACK 241664
+board: ACK 245760
+board: ACK 249856
+board: ACK 253952
+board: ACK 258048
+board: ACK 262144
+board: ACK 266240
+board: ACK 270336
+board: ACK 274432
+board: ACK 278528
+board: ACK 282624
+board: ACK 286720
+board: ACK 290816
+board: ACK 294912
+board: ACK 299008
+board: ACK 303104
+board: ACK 307200
+board: ACK 311296
+board: ACK 315392
+board: ACK 319488
+board: ACK 323584
+board: ACK 327680
+board: ACK 330788
+board: VERIFY signature=valid version=2 image_bytes=322912 tag_count=1 tag_version=2 readback_ms=61.09 verify_ms=12.46 compressions=2244
+board: RESULT ota=denied reason=rollback
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+EXPECT denied:rollback -> PASS
+=== x_bad_magic.pkg (expect denied:bad_magic)
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+board: GO
+board: RESULT ota=denied reason=bad_magic
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+EXPECT denied:bad_magic -> PASS
+=== x_truncated.pkg (expect denied:bad_length)
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+board: GO
+board: RESULT ota=denied reason=bad_length
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+EXPECT denied:bad_length -> PASS
+=== x_sig_len_128_24.pkg (expect denied:sig_len_mismatch)
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+board: GO
+board: RESULT ota=denied reason=sig_len_mismatch
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+EXPECT denied:sig_len_mismatch -> PASS
+=== p_v3_signA.pkg (expect accepted)
+board: READY fw_version=2 key=A set=128s max_version=2 partition=app1
+board: GO
+board: ACK 4096
+board: ACK 8192
+board: ACK 12288
+board: ACK 16384
+board: ACK 20480
+board: ACK 24576
+board: ACK 28672
+board: ACK 32768
+board: ACK 36864
+board: ACK 40960
+board: ACK 45056
+board: ACK 49152
+board: ACK 53248
+board: ACK 57344
+board: ACK 61440
+board: ACK 65536
+board: ACK 69632
+board: ACK 73728
+board: ACK 77824
+board: ACK 81920
+board: ACK 86016
+board: ACK 90112
+board: ACK 94208
+board: ACK 98304
+board: ACK 102400
+board: ACK 106496
+board: ACK 110592
+board: ACK 114688
+board: ACK 118784
+board: ACK 122880
+board: ACK 126976
+board: ACK 131072
+board: ACK 135168
+board: ACK 139264
+board: ACK 143360
+board: ACK 147456
+board: ACK 151552
+board: ACK 155648
+board: ACK 159744
+board: ACK 163840
+board: ACK 167936
+board: ACK 172032
+board: ACK 176128
+board: ACK 180224
+board: ACK 184320
+board: ACK 188416
+board: ACK 192512
+board: ACK 196608
+board: ACK 200704
+board: ACK 204800
+board: ACK 208896
+board: ACK 212992
+board: ACK 217088
+board: ACK 221184
+board: ACK 225280
+board: ACK 229376
+board: ACK 233472
+board: ACK 237568
+board: ACK 241664
+board: ACK 245760
+board: ACK 249856
+board: ACK 253952
+board: ACK 258048
+board: ACK 262144
+board: ACK 266240
+board: ACK 270336
+board: ACK 274432
+board: ACK 278528
+board: ACK 282624
+board: ACK 286720
+board: ACK 290816
+board: ACK 294912
+board: ACK 299008
+board: ACK 303104
+board: ACK 307200
+board: ACK 311296
+board: ACK 315392
+board: ACK 319488
+board: ACK 323584
+board: ACK 327680
+board: ACK 330788
+board: VERIFY signature=valid version=3 image_bytes=322912 tag_count=1 tag_version=3 readback_ms=61.08 verify_ms=11.96 compressions=2154
+board: RESULT ota=accepted version=3
+board: REBOOT
+board: READY fw_version=3 key=B set=128s max_version=3 partition=app0
+EXPECT accepted -> PASS
+=== p_v4_signA.pkg (expect denied:signature)
+board: READY fw_version=3 key=B set=128s max_version=3 partition=app0
+board: READY fw_version=3 key=B set=128s max_version=3 partition=app0
+board: GO
+board: ACK 4096
+board: ACK 8192
+board: ACK 12288
+board: ACK 16384
+board: ACK 20480
+board: ACK 24576
+board: ACK 28672
+board: ACK 32768
+board: ACK 36864
+board: ACK 40960
+board: ACK 45056
+board: ACK 49152
+board: ACK 53248
+board: ACK 57344
+board: ACK 61440
+board: ACK 65536
+board: ACK 69632
+board: ACK 73728
+board: ACK 77824
+board: ACK 81920
+board: ACK 86016
+board: ACK 90112
+board: ACK 94208
+board: ACK 98304
+board: ACK 102400
+board: ACK 106496
+board: ACK 110592
+board: ACK 114688
+board: ACK 118784
+board: ACK 122880
+board: ACK 126976
+board: ACK 131072
+board: ACK 135168
+board: ACK 139264
+board: ACK 143360
+board: ACK 147456
+board: ACK 151552
+board: ACK 155648
+board: ACK 159744
+board: ACK 163840
+board: ACK 167936
+board: ACK 172032
+board: ACK 176128
+board: ACK 180224
+board: ACK 184320
+board: ACK 188416
+board: ACK 192512
+board: ACK 196608
+board: ACK 200704
+board: ACK 204800
+board: ACK 208896
+board: ACK 212992
+board: ACK 217088
+board: ACK 221184
+board: ACK 225280
+board: ACK 229376
+board: ACK 233472
+board: ACK 237568
+board: ACK 241664
+board: ACK 245760
+board: ACK 249856
+board: ACK 253952
+board: ACK 258048
+board: ACK 262144
+board: ACK 266240
+board: ACK 270336
+board: ACK 274432
+board: ACK 278528
+board: ACK 282624
+board: ACK 286720
+board: ACK 290816
+board: ACK 294912
+board: ACK 299008
+board: ACK 303104
+board: ACK 307200
+board: ACK 311296
+board: ACK 315392
+board: ACK 319488
+board: ACK 323584
+board: ACK 327680
+board: ACK 330788
+board: VERIFY signature=invalid version=4 image_bytes=322912 tag_count=1 tag_version=4 readback_ms=61.22 verify_ms=12.21 compressions=2199
+board: RESULT ota=denied reason=signature
+board: READY fw_version=3 key=B set=128s max_version=3 partition=app0
+EXPECT denied:signature -> PASS
+=== p_v4_signB.pkg (expect accepted)
+board: READY fw_version=3 key=B set=128s max_version=3 partition=app0
+board: GO
+board: ACK 4096
+board: ACK 8192
+board: ACK 12288
+board: ACK 16384
+board: ACK 20480
+board: ACK 24576
+board: ACK 28672
+board: ACK 32768
+board: ACK 36864
+board: ACK 40960
+board: ACK 45056
+board: ACK 49152
+board: ACK 53248
+board: ACK 57344
+board: ACK 61440
+board: ACK 65536
+board: ACK 69632
+board: ACK 73728
+board: ACK 77824
+board: ACK 81920
+board: ACK 86016
+board: ACK 90112
+board: ACK 94208
+board: ACK 98304
+board: ACK 102400
+board: ACK 106496
+board: ACK 110592
+board: ACK 114688
+board: ACK 118784
+board: ACK 122880
+board: ACK 126976
+board: ACK 131072
+board: ACK 135168
+board: ACK 139264
+board: ACK 143360
+board: ACK 147456
+board: ACK 151552
+board: ACK 155648
+board: ACK 159744
+board: ACK 163840
+board: ACK 167936
+board: ACK 172032
+board: ACK 176128
+board: ACK 180224
+board: ACK 184320
+board: ACK 188416
+board: ACK 192512
+board: ACK 196608
+board: ACK 200704
+board: ACK 204800
+board: ACK 208896
+board: ACK 212992
+board: ACK 217088
+board: ACK 221184
+board: ACK 225280
+board: ACK 229376
+board: ACK 233472
+board: ACK 237568
+board: ACK 241664
+board: ACK 245760
+board: ACK 249856
+board: ACK 253952
+board: ACK 258048
+board: ACK 262144
+board: ACK 266240
+board: ACK 270336
+board: ACK 274432
+board: ACK 278528
+board: ACK 282624
+board: ACK 286720
+board: ACK 290816
+board: ACK 294912
+board: ACK 299008
+board: ACK 303104
+board: ACK 307200
+board: ACK 311296
+board: ACK 315392
+board: ACK 319488
+board: ACK 323584
+board: ACK 327680
+board: ACK 330788
+board: VERIFY signature=valid version=4 image_bytes=322912 tag_count=1 tag_version=4 readback_ms=61.09 verify_ms=12.38 compressions=2229
+board: RESULT ota=accepted version=4
+board: REBOOT
+board: ESP-ROM:esp32c3-api1-20210207
+board: READY fw_version=4 key=B set=128s max_version=4 partition=app1
+EXPECT accepted -> PASS
+SUMMARY steps=14 failures=0

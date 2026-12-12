@@ -1,0 +1,114 @@
+# Microbenchmark reproducibility, 2026-12-09, ESP32-C3 rev 4 (README: "Same code, different binary").
+# esp32/sha_overhead_bench from four development commits: 490c1c0 (the paper's Table 4), c9c8ec2, 721459a, 44318fe.
+# O2af4: -O2 -falign-functions=4; O2 / Os: plain.
+
+=== BUILD 490c1c0-O2 Sketch uses 301562 bytes
+SHA-256 overhead benchmark on ESP32-C3 rev 4, cpu_mhz=160, iters=2000
+reference_thash=2065de388a07073878efb5e0185305bd
+RESULT path=sw_compress cycles_per_compression=6072.7 total_cycles=12145335 compressions=2000 note=compression_function_only
+RESULT path=sw_thash cycles_per_compression=6582.4 total_cycles=13164879 compressions=2000 check=PASS
+RESULT path=mbedtls_thash cycles_per_compression=3026.8 total_cycles=6053591 compressions=2000 check=PASS
+RESULT path=mbedtls_bulk cycles_per_compression=150.3 total_cycles=38627 compressions=257 check=PASS note=one_call_16KiB
+RESULT path=hw_direct cycles_per_compression=712.0 total_cycles=1424011 compressions=2000 check=PASS note=acquired_once
+SUMMARY failures=0 ALL CHECKS PASSED
+Send any character to run again.
+
+=== BUILD 490c1c0-O2af4 Sketch uses 301926 bytes
+SHA-256 overhead benchmark on ESP32-C3 rev 4, cpu_mhz=160, iters=2000
+reference_thash=2065de388a07073878efb5e0185305bd
+RESULT path=sw_compress cycles_per_compression=6021.7 total_cycles=12043322 compressions=2000 note=compression_function_only
+RESULT path=sw_thash cycles_per_compression=6534.9 total_cycles=13069752 compressions=2000 check=PASS
+RESULT path=mbedtls_thash cycles_per_compression=3026.8 total_cycles=6053545 compressions=2000 check=PASS
+RESULT path=mbedtls_bulk cycles_per_compression=143.1 total_cycles=36772 compressions=257 check=PASS note=one_call_16KiB
+RESULT path=hw_direct cycles_per_compression=712.1 total_cycles=1424108 compressions=2000 check=PASS note=acquired_once
+SUMMARY failures=0 ALL CHECKS PASSED
+Send any character to run again.
+
+=== BUILD c9c8ec2-O2af4 Sketch uses 302646 bytes
+SHA-256 overhead benchmark on ESP32-C3 rev 4, cpu_mhz=160, iters=2000
+reference_thash=2065de388a07073878efb5e0185305bd
+RESULT path=sw_compress cycles_per_compression=6023.6 total_cycles=12047111 compressions=2000 note=compression_function_only
+RESULT path=sw_thash cycles_per_compression=6535.1 total_cycles=13070116 compressions=2000 check=PASS
+RESULT path=mbedtls_thash cycles_per_compression=3026.5 total_cycles=6052913 compressions=2000 check=PASS
+RESULT path=mbedtls_bulk cycles_per_compression=148.1 total_cycles=38049 compressions=257 check=PASS note=one_call_16KiB
+RESULT path=hw_direct cycles_per_compression=712.2 total_cycles=1424424 compressions=2000 check=PASS note=acquired_once
+RESULT path=hw_ll_read8 cycles_per_compression=539.1 total_cycles=1078251 compressions=2000 check=PASS note=inline_register_helpers
+RESULT path=hw_ll_read4 cycles_per_compression=483.2 total_cycles=966431 compressions=2000 check=PASS note=inline_register_helpers
+SUMMARY failures=0 ALL CHECKS PASSED
+Send any character to run again.
+
+=== BUILD 721459a-O2af4 Sketch uses 304122 bytes
+SHA-256 overhead benchmark on ESP32-C3 rev 4, cpu_mhz=160, iters=2000
+reference_thash=2065de388a07073878efb5e0185305bd
+RESULT path=sw_compress cycles_per_compression=6022.3 total_cycles=12044558 compressions=2000 note=compression_function_only
+RESULT path=sw_thash cycles_per_compression=6534.8 total_cycles=13069634 compressions=2000 check=PASS
+RESULT path=mbedtls_thash cycles_per_compression=3026.8 total_cycles=6053653 compressions=2000 check=PASS
+RESULT path=mbedtls_bulk cycles_per_compression=151.2 total_cycles=38860 compressions=257 check=PASS note=one_call_16KiB
+RESULT path=hw_direct cycles_per_compression=712.1 total_cycles=1424103 compressions=2000 check=PASS note=acquired_once
+RESULT path=hw_ll_read8 cycles_per_compression=539.7 total_cycles=1079312 compressions=2000 check=PASS note=inline_register_helpers
+RESULT path=hw_ll_read4 cycles_per_compression=483.1 total_cycles=966240 compressions=2000 check=PASS note=inline_register_helpers
+RESULT path=reg_write cycles_per_access=14.2 accesses=64000 note=text_registers_no_compression
+RESULT path=reg_read cycles_per_access=14.2 accesses=64000 note=state_registers_no_compression
+RESULT path=busy_polls polls_per_compression=6.99 check=PASS
+RESULT path=text_retention first=match second_without_rewrite=match note=text_registers_keep_the_block
+SUMMARY failures=0 ALL CHECKS PASSED
+Send any character to run again.
+
+=== BUILD 44318fe-O2af4 Sketch uses 304666 bytes
+SHA-256 overhead benchmark on ESP32-C3 rev 4, cpu_mhz=160, iters=2000
+reference_thash=2065de388a07073878efb5e0185305bd
+RESULT path=sw_compress cycles_per_compression=6021.7 total_cycles=12043462 compressions=2000 note=compression_function_only
+RESULT path=sw_thash cycles_per_compression=6534.1 total_cycles=13068209 compressions=2000 check=PASS
+RESULT path=mbedtls_thash cycles_per_compression=3025.7 total_cycles=6051431 compressions=2000 check=PASS
+RESULT path=mbedtls_bulk cycles_per_compression=149.6 total_cycles=38449 compressions=257 check=PASS note=one_call_16KiB
+RESULT path=hw_direct cycles_per_compression=712.5 total_cycles=1425043 compressions=2000 check=PASS note=acquired_once
+RESULT path=hw_ll_read8 cycles_per_compression=539.0 total_cycles=1077985 compressions=2000 check=PASS note=inline_register_helpers
+RESULT path=hw_ll_read4 cycles_per_compression=483.1 total_cycles=966173 compressions=2000 check=PASS note=inline_register_helpers
+RESULT path=reg_write cycles_per_access=14.2 accesses=64000 note=text_registers_no_compression
+RESULT path=reg_read cycles_per_access=14.2 accesses=64000 note=state_registers_no_compression
+RESULT path=busy_polls polls_per_compression=6.99 check=PASS
+RESULT path=text_retention first=match second_without_rewrite=match note=text_registers_keep_the_block
+RESULT path=hw_ll_cont6 cycles_per_compression=320.0 total_cycles=640082 compressions=2000 check=PASS note=state8_text6_read4
+SUMMARY failures=0 ALL CHECKS PASSED
+Send any character to run again.
+
+=== BUILD 490c1c0-Os Sketch uses 298190 bytes
+SHA-256 overhead benchmark on ESP32-C3 rev 4, cpu_mhz=160, iters=2000
+reference_thash=2065de388a07073878efb5e0185305bd
+RESULT path=sw_compress cycles_per_compression=6277.7 total_cycles=12555397 compressions=2000 note=compression_function_only
+RESULT path=sw_thash cycles_per_compression=6926.2 total_cycles=13852434 compressions=2000 check=PASS
+RESULT path=mbedtls_thash cycles_per_compression=3024.5 total_cycles=6049098 compressions=2000 check=PASS
+RESULT path=mbedtls_bulk cycles_per_compression=151.8 total_cycles=39011 compressions=257 check=PASS note=one_call_16KiB
+RESULT path=hw_direct cycles_per_compression=712.2 total_cycles=1424310 compressions=2000 check=PASS note=acquired_once
+SUMMARY failures=0 ALL CHECKS PASSED
+Send any character to run again.
+
+=== BUILD c9c8ec2-Os Sketch uses 298644 bytes
+SHA-256 overhead benchmark on ESP32-C3 rev 4, cpu_mhz=160, iters=2000
+reference_thash=2065de388a07073878efb5e0185305bd
+RESULT path=sw_compress cycles_per_compression=6278.3 total_cycles=12556658 compressions=2000 note=compression_function_only
+RESULT path=sw_thash cycles_per_compression=6925.8 total_cycles=13851540 compressions=2000 check=PASS
+RESULT path=mbedtls_thash cycles_per_compression=3022.2 total_cycles=6044467 compressions=2000 check=PASS
+RESULT path=mbedtls_bulk cycles_per_compression=150.1 total_cycles=38563 compressions=257 check=PASS note=one_call_16KiB
+RESULT path=hw_direct cycles_per_compression=714.8 total_cycles=1429613 compressions=2000 check=PASS note=acquired_once
+RESULT path=hw_ll_read8 cycles_per_compression=559.2 total_cycles=1118317 compressions=2000 check=PASS note=inline_register_helpers
+RESULT path=hw_ll_read4 cycles_per_compression=503.1 total_cycles=1006215 compressions=2000 check=PASS note=inline_register_helpers
+SUMMARY failures=0 ALL CHECKS PASSED
+Send any character to run again.
+
+=== BUILD 721459a-Os Sketch uses 299846 bytes
+SHA-256 overhead benchmark on ESP32-C3 rev 4, cpu_mhz=160, iters=2000
+reference_thash=2065de388a07073878efb5e0185305bd
+RESULT path=sw_compress cycles_per_compression=6262.7 total_cycles=12525375 compressions=2000 note=compression_function_only
+RESULT path=sw_thash cycles_per_compression=6903.5 total_cycles=13806946 compressions=2000 check=PASS
+RESULT path=mbedtls_thash cycles_per_compression=3027.0 total_cycles=6053954 compressions=2000 check=PASS
+RESULT path=mbedtls_bulk cycles_per_compression=151.8 total_cycles=39021 compressions=257 check=PASS note=one_call_16KiB
+RESULT path=hw_direct cycles_per_compression=712.1 total_cycles=1424299 compressions=2000 check=PASS note=acquired_once
+RESULT path=hw_ll_read8 cycles_per_compression=654.0 total_cycles=1307986 compressions=2000 check=PASS note=inline_register_helpers
+RESULT path=hw_ll_read4 cycles_per_compression=598.1 total_cycles=1196212 compressions=2000 check=PASS note=inline_register_helpers
+RESULT path=reg_write cycles_per_access=18.9 accesses=64000 note=text_registers_no_compression
+RESULT path=reg_read cycles_per_access=15.5 accesses=64000 note=state_registers_no_compression
+RESULT path=busy_polls polls_per_compression=5.00 check=PASS
+RESULT path=text_retention first=match second_without_rewrite=match note=text_registers_keep_the_block
+SUMMARY failures=0 ALL CHECKS PASSED
+Send any character to run again.

@@ -8,3 +8,5 @@ vendor-vectors/*
 !vendor-vectors/SOURCE.txt
 !vendor-vectors/SHA256SUMS
 .DS_Store
+# OTA demo keys (secret keys never committed)
+keys/

@@ -55,6 +55,7 @@ const slh_params *slh_params_get(const char *name) {
 void slh_stats_add(slh_stats *d, const slh_stats *s) {
     d->f += s->f; d->h += s->h; d->t += s->t; d->prf += s->prf; d->hmsg += s->hmsg; d->prfmsg += s->prfmsg;
     d->sha_calls += s->sha_calls; d->blocks += s->blocks;
+    d->ob += s->ob; d->ob_cont += s->ob_cont;
 }
 
 void slh_ctx_setup(slh_ctx *c, const slh_params *p, const slh_hash_backend *hb) {
@@ -92,27 +93,52 @@ void slh_ctx_seed(slh_ctx *c, const uint8_t *pk_seed, const uint8_t *sk_seed) {
     c->st.blocks += 1; /* the first block is compressed here, once */
 }
 
-/* Trunc_n(SHA-256(PK.seed || toByte(0, 64 - n) || ADRSc || in1 || in2)) */
+/* The single block ADRSc || in1 || in2 || 0x80 || 0* || bit length (inl = 22 + l1 + l2 <= 55). */
+static inline __attribute__((always_inline)) void one_block_fill(uint8_t blk[64], const uint8_t *adrs, const uint8_t *in1, size_t l1, const uint8_t *in2,
+                           size_t l2) {
+    size_t inl = SLH_ADRS_BYTES + l1 + l2;
+    uint32_t bits = (uint32_t)(64 + inl) * 8;
+    memcpy(blk, adrs, SLH_ADRS_BYTES);
+    memcpy(blk + SLH_ADRS_BYTES, in1, l1);
+    if (l2) memcpy(blk + SLH_ADRS_BYTES + l1, in2, l2);
+    blk[inl] = 0x80;
+    /* inl <= 55, so the bit length 8 * (64 + inl) < 2^16 and only the last two bytes are non-zero. Written
+     * directly: an 8-iteration loop of 64-bit shifts here cost ~72 cycles per call on the ESP32-C3. */
+    memset(blk + inl + 1, 0, 61 - inl);
+    blk[62] = (uint8_t)(bits >> 8);
+    blk[63] = (uint8_t)bits;
+}
+
+/* One-block tweakable hash: after the cached PK.seed block, ADRSc || in1 || in2 || padding is exactly one block
+ * (inl = 22 + l1 + l2 <= 55), so assemble it here instead of going through update/final. Always inlined, so that
+ * F, H and PRF get it with their lengths as constants and without a call into the generic thash() (on the
+ * ESP32-C3 that call cost ~84 cycles per hash). cont: the next step of a WOTS+ chain through the backend's
+ * one_block_cont (see slh_hash.h). Counters as in the generic path. */
+static inline __attribute__((always_inline)) void thash_1b(slh_ctx *c, const uint8_t *adrs, const uint8_t *in1,
+                                                           size_t l1, const uint8_t *in2, size_t l2, uint8_t *out,
+                                                           int cont) {
+    uint8_t blk[64] __attribute__((aligned(4)));
+    uint8_t dg[32] __attribute__((aligned(4)));
+    one_block_fill(blk, adrs, in1, l1, in2, l2);
+    if (cont) c->hb->one_block_cont(&c->seeded, blk, dg);
+    else c->hb->one_block(&c->seeded, blk, dg);
+    c->st.sha_calls++;
+    c->st.blocks += 1;
+#ifdef SLH_LL_DECOMP
+    c->st.ob++;
+    if (cont) c->st.ob_cont++;
+#endif
+    memcpy(out, dg, SLH_N);
+}
+
+/* Trunc_n(SHA-256(PK.seed || toByte(0, 64 - n) || ADRSc || in1 || in2)) through update/final (T, and F/H/PRF for
+ * backends without one_block). */
 static void thash(slh_ctx *c, const uint8_t adrs[SLH_ADRS_BYTES], const uint8_t *in1, size_t l1, const uint8_t *in2,
                   size_t l2, uint8_t *out) {
     slh_hash_ctx h;
-    uint8_t dg[32];
-    size_t inl = SLH_ADRS_BYTES + l1 + l2;
-    if (c->hb->one_block && inl <= 55) {
-        /* F, H and PRF: after the cached PK.seed block, ADRSc || in1 || in2 || padding is exactly one block,
-         * so assemble it here instead of going through update/final. Counters as in the generic path. */
-        uint8_t blk[64];
-        uint64_t bits = (uint64_t)(64 + inl) * 8;
-        memcpy(blk, adrs, SLH_ADRS_BYTES);
-        memcpy(blk + SLH_ADRS_BYTES, in1, l1);
-        if (l2) memcpy(blk + SLH_ADRS_BYTES + l1, in2, l2);
-        blk[inl] = 0x80;
-        memset(blk + inl + 1, 0, 55 - inl);
-        for (int i = 0; i < 8; i++) blk[56 + i] = (uint8_t)(bits >> (56 - 8 * i));
-        c->hb->one_block(&c->seeded, blk, dg);
-        c->st.sha_calls++;
-        c->st.blocks += 1;
-        memcpy(out, dg, SLH_N);
+    uint8_t dg[32] __attribute__((aligned(4)));
+    if (c->hb->one_block && SLH_ADRS_BYTES + l1 + l2 <= 55) {
+        thash_1b(c, adrs, in1, l1, in2, l2, out, 0);
         return;
     }
     c->hb->copy(&h, &c->seeded);
@@ -124,22 +150,37 @@ static void thash(slh_ctx *c, const uint8_t adrs[SLH_ADRS_BYTES], const uint8_t 
     memcpy(out, dg, SLH_N);
 }
 
-static void slh_F(slh_ctx *c, const uint8_t *adrs, const uint8_t *in, uint8_t *out) {
+static inline __attribute__((always_inline)) void slh_F(slh_ctx *c, const uint8_t *adrs, const uint8_t *in, uint8_t *out) {
     c->st.f++;
-    thash(c, adrs, in, SLH_N, NULL, 0, out);
+    if (c->hb->one_block) thash_1b(c, adrs, in, SLH_N, NULL, 0, out, 0);
+    else thash(c, adrs, in, SLH_N, NULL, 0, out);
+}
+/* F for the next step of a chain (the previous step was F of the same chain); only for backends with
+ * one_block_cont. Counters as slh_F. */
+static inline __attribute__((always_inline)) void slh_F_cont(slh_ctx *c, const uint8_t *adrs, const uint8_t *in, uint8_t *out) {
+    c->st.f++;
+    thash_1b(c, adrs, in, SLH_N, NULL, 0, out, 1);
+}
+/* F, H and PRF are inlined at every call site: backends with one_block get the block with constant lengths, the
+ * others call thash() directly, as before (no extra call level for them). */
+static inline __attribute__((always_inline)) void slh_H_in(slh_ctx *c, const uint8_t *adrs, const uint8_t *l, const uint8_t *r,
+                                                     uint8_t *out) {
+    c->st.h++;
+    if (c->hb->one_block) thash_1b(c, adrs, l, SLH_N, r, SLH_N, out, 0);
+    else thash(c, adrs, l, SLH_N, r, SLH_N, out);
 }
 void slh_H(slh_ctx *c, const uint8_t *adrs, const uint8_t *l, const uint8_t *r, uint8_t *out) {
-    c->st.h++;
-    thash(c, adrs, l, SLH_N, r, SLH_N, out);
+    slh_H_in(c, adrs, l, r, out);
 }
 static void slh_T(slh_ctx *c, const uint8_t *adrs, const uint8_t *in, size_t len, uint8_t *out) {
     c->st.t++;
     thash(c, adrs, in, len, NULL, 0, out);
 }
 /* PRF(PK.seed, SK.seed, ADRS) */
-static void slh_PRF(slh_ctx *c, const uint8_t *adrs, uint8_t *out) {
+static inline __attribute__((always_inline)) void slh_PRF(slh_ctx *c, const uint8_t *adrs, uint8_t *out) {
     c->st.prf++;
-    thash(c, adrs, c->sk_seed, SLH_N, NULL, 0, out);
+    if (c->hb->one_block) thash_1b(c, adrs, c->sk_seed, SLH_N, NULL, 0, out, 0);
+    else thash(c, adrs, c->sk_seed, SLH_N, NULL, 0, out);
 }
 
 static void hash_msg_segs(slh_ctx *c, slh_hash_ctx *h, const slh_msg *M) {
@@ -217,12 +258,36 @@ static uint64_t to_int(const uint8_t *X, uint32_t n) {
 
 /* ------------------------------------------------------------------ WOTS+ */
 
+/* A chain op (slh_hash.h) builds block words with little-endian arithmetic and needs hash addresses < 2^16. */
+static int chain_op_ok(void) {
+    const uint32_t one = 1;
+    return *(const uint8_t *)&one == 1;
+}
+
 /* Alg. 5 chain */
 static void chain(slh_ctx *c, uint8_t *out, const uint8_t *in, uint32_t i, uint32_t s, uint8_t *adrs) {
     memcpy(out, in, SLH_N);
+    if (s && c->hb->chain && c->hb->one_block && chain_op_ok()) {
+        /* The whole chain in the backend: the block of the first step is built here, the backend derives the
+         * others (slh_hash.h). Leaves adrs and the counters exactly as the loop below would. */
+        uint8_t blk[64] __attribute__((aligned(4)));
+        slh_adrs_set_hash(adrs, i);
+        one_block_fill(blk, adrs, out, SLH_N, NULL, 0);
+        c->hb->chain(&c->seeded, blk, i, s, out);
+        slh_adrs_set_hash(adrs, i + s - 1);
+        c->st.f += s;
+        c->st.sha_calls += s;
+        c->st.blocks += s;
+#ifdef SLH_LL_DECOMP
+        c->st.ob += s;
+        c->st.ob_cont += s - 1;
+#endif
+        return;
+    }
     for (uint32_t j = i; j < i + s; j++) {
         slh_adrs_set_hash(adrs, j);
-        slh_F(c, adrs, out, out);
+        if (j > i && c->hb->one_block_cont) slh_F_cont(c, adrs, out, out); /* same chain, previous step was F */
+        else slh_F(c, adrs, out, out);
     }
 }
 
@@ -309,7 +374,7 @@ void slh_xmss_node(slh_ctx *c, uint32_t i, uint32_t z, const uint8_t *adrs_in, u
         slh_adrs_set_type_clear(adrs, SLH_TREE);
         slh_adrs_set_height(adrs, z);
         slh_adrs_set_index(adrs, i);
-        slh_H(c, adrs, lr, lr + SLH_N, out);
+        slh_H_in(c, adrs, lr, lr + SLH_N, out);
     }
 }
 
@@ -342,10 +407,10 @@ static void xmss_pk_from_sig(slh_ctx *c, uint32_t idx, const uint8_t *sx, const 
         uint32_t ti = slh_adrs_get_index(adrs);
         if (((idx >> k) & 1u) == 0) {
             slh_adrs_set_index(adrs, ti / 2);
-            slh_H(c, adrs, node, auth + k * SLH_N, node);
+            slh_H_in(c, adrs, node, auth + k * SLH_N, node);
         } else {
             slh_adrs_set_index(adrs, (ti - 1) / 2);
-            slh_H(c, adrs, auth + k * SLH_N, node, node);
+            slh_H_in(c, adrs, auth + k * SLH_N, node, node);
         }
     }
     memcpy(root, node, SLH_N);
@@ -419,7 +484,7 @@ void slh_fors_node(slh_ctx *c, uint32_t i, uint32_t z, const uint8_t *adrs_in, u
         slh_fors_node(c, 2 * i + 1, z - 1, adrs, lr + SLH_N);
         slh_adrs_set_height(adrs, z);
         slh_adrs_set_index(adrs, i);
-        slh_H(c, adrs, lr, lr + SLH_N, out);
+        slh_H_in(c, adrs, lr, lr + SLH_N, out);
     }
 }
 
@@ -457,10 +522,10 @@ static void fors_pk_from_sig(slh_ctx *c, const uint8_t *sig, const uint8_t *md, 
             uint32_t ti = slh_adrs_get_index(adrs);
             if (((idx[i] >> j) & 1u) == 0) {
                 slh_adrs_set_index(adrs, ti / 2);
-                slh_H(c, adrs, node, auth + j * SLH_N, node);
+                slh_H_in(c, adrs, node, auth + j * SLH_N, node);
             } else {
                 slh_adrs_set_index(adrs, (ti - 1) / 2);
-                slh_H(c, adrs, auth + j * SLH_N, node, node);
+                slh_H_in(c, adrs, auth + j * SLH_N, node, node);
             }
         }
         memcpy(roots + i * SLH_N, node, SLH_N);

@@ -45,6 +45,7 @@ typedef struct {
     uint64_t f, h, t, prf, hmsg, prfmsg; /* calls to the SLH-DSA hash functions */
     uint64_t sha_calls;                  /* complete SHA-256 computations (including HMAC/MGF1) */
     uint64_t blocks;                     /* SHA-256 compressions actually performed */
+    uint64_t ob, ob_cont;                /* one-block calls and chain continuations (counted only with -DSLH_LL_DECOMP) */
 } slh_stats;
 
 typedef struct slh_ctx slh_ctx;

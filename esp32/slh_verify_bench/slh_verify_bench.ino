@@ -3,7 +3,9 @@
 // For each set: a valid signature + three negative cases; each is verified BENCH_ITERS times
 // with five SHA-256 backends: hardware through mbedtls ("hw-mbedtls"), hardware driven directly with the
 // peripheral acquired once per verification ("hw-direct"), the same plus the one-block path for F/H/PRF
-// ("hw-direct-1b"), software ("sw") and software with the one-block path ("sw-1b").
+// ("hw-direct-1b"), the same through the inline hal/sha_ll.h register helpers ("hw-ll-1b"), that plus partial
+// block writes in WOTS+ chains and 4-word reads ("hw-ll-2"), software ("sw") and software with the one-block
+// path ("sw-1b"). Built with -DSLH_HW_CROSSCHECK, every hw-ll-2 one-block result is also checked in software.
 // Data (keys/messages/signatures) generated and verified on the Mac: bench_vectors.h.
 // RESULT lines on Serial are meant for grep.
 
@@ -13,6 +15,10 @@
 #include "esp_idf_version.h"
 #include "src/slh_dsa.h"
 #include "bench_vectors.h"
+#ifdef SLH_LENGTH_CHECK
+// Check build: only the multi-block hash path at other message and context lengths (tools/gen_lengths.c).
+#include "length_vectors.h"
+#endif
 
 #ifndef BENCH_ITERS
 #define BENCH_ITERS 10
@@ -32,13 +38,24 @@ static const BenchSet kSets[] = {
    s128_24_mac_blocks},
 };
 
+#ifdef SLH_LL_DECOMP
+// Diagnostic build: the steps between hw-ll-1b and hw-ll-2, and sw-1b through the chain-continuation code path.
+static const slh_hash_backend *kBackends[] = {&slh_hash_hwll1b, &slh_hash_hwllr4, &slh_hash_hwllc16,
+                                              &slh_hash_hwll2,  &slh_hash_sw1b,   &slh_hash_sw1bc};
+#else
 static const slh_hash_backend *kBackends[] = {&slh_hash_mbedtls, &slh_hash_hwdirect, &slh_hash_hwdirect1b,
-                                              &slh_hash_sw, &slh_hash_sw1b};
+                                              &slh_hash_hwll1b, &slh_hash_hwll2, &slh_hash_hwll3, &slh_hash_sw,
+                                              &slh_hash_sw1b};
+#endif
 
 // hw-direct needs the hardware SHA held for the whole slh_verify call (acquiring it is inside the measured time).
 static int verify_timed(const slh_hash_backend *hb, slh_ctx *c, const uint8_t *msg, size_t mlen, const uint8_t *sig,
                         size_t slen, const uint8_t *pk) {
-  int hwd = (hb == &slh_hash_hwdirect || hb == &slh_hash_hwdirect1b);
+  int hwd = (hb == &slh_hash_hwdirect || hb == &slh_hash_hwdirect1b || hb == &slh_hash_hwll1b || hb == &slh_hash_hwll2 ||
+             hb == &slh_hash_hwll3);
+#ifdef SLH_LL_DECOMP
+  hwd = hwd || hb == &slh_hash_hwllr4 || hb == &slh_hash_hwllc16;
+#endif
   if (hwd) slh_hash_hwdirect_begin();
   int r = slh_verify(c, msg, mlen, NULL, 0, sig, slen, pk);
   if (hwd) slh_hash_hwdirect_end();
@@ -47,6 +64,75 @@ static int verify_timed(const slh_hash_backend *hb, slh_ctx *c, const uint8_t *m
 
 static int g_failures = 0;
 static int g_checks = 0;
+
+#ifdef SLH_LENGTH_CHECK
+static int verify_ctx(const slh_hash_backend *hb, const slh_params *p, const uint8_t *msg, size_t mlen,
+                      const uint8_t *ctx, size_t clen, const uint8_t *sig, const uint8_t *pk, slh_stats *st) {
+  int hwd = (hb == &slh_hash_hwdirect || hb == &slh_hash_hwdirect1b || hb == &slh_hash_hwll1b || hb == &slh_hash_hwll2 ||
+             hb == &slh_hash_hwll3);
+  slh_ctx c;
+  slh_ctx_setup(&c, p, hb);
+  if (hwd) slh_hash_hwdirect_begin();
+  int r = slh_verify(&c, msg, mlen, ctx, clen, sig, p->sig_bytes, pk);
+  if (hwd) slh_hash_hwdirect_end();
+  if (st) *st = c.st;
+  return r;
+}
+
+// Each case and backend: the valid signature (result and compression count against the Mac), then a flipped
+// last context byte and a flipped last message byte, which must be rejected.
+static void run_lengths() {
+  const slh_params *p = slh_params_get("128s");
+  uint8_t pk[32];
+  memcpy(pk, len_pk, sizeof pk);
+  uint8_t *sig = (uint8_t *)malloc(p->sig_bytes);
+  uint8_t *msg = (uint8_t *)malloc(4096);
+  uint8_t ctx[255];
+  if (!sig || !msg) {
+    Serial.printf("ERROR out of memory\n");
+    g_failures++;
+    free(sig); free(msg);
+    return;
+  }
+  int i = 0;
+  for (const LenCase &k : kLenCases) {
+    memcpy(sig, k.sig, p->sig_bytes);
+    memcpy(msg, k.msg, k.msg_len);
+    memcpy(ctx, k.ctx, k.ctx_len);
+    for (const slh_hash_backend *hb : kBackends) {
+      slh_stats st;
+      uint32_t c0 = esp_cpu_get_cycle_count();
+      int ok = verify_ctx(hb, p, msg, k.msg_len, ctx, k.ctx_len, sig, pk, &st);
+      uint32_t c1 = esp_cpu_get_cycle_count();
+      int bad_ctx = -1, bad_msg = -1;
+      if (k.ctx_len) {
+        ctx[k.ctx_len - 1] ^= 1;
+        bad_ctx = verify_ctx(hb, p, msg, k.msg_len, ctx, k.ctx_len, sig, pk, NULL);
+        ctx[k.ctx_len - 1] ^= 1;
+      }
+      if (k.msg_len) {
+        msg[k.msg_len - 1] ^= 1;
+        bad_msg = verify_ctx(hb, p, msg, k.msg_len, ctx, k.ctx_len, sig, pk, NULL);
+        msg[k.msg_len - 1] ^= 1;
+      }
+      int blocks_ok = st.blocks == k.mac_blocks;
+      int pass = ok == 1 && bad_ctx != 1 && bad_msg != 1 && blocks_ok;
+      g_checks++;
+      if (!pass) g_failures++;
+      Serial.printf("LENGTH case=%d ctx_len=%u msg_len=%u hmsg_inner_len=%u backend=%s valid=%s ctx_flipped=%s "
+                    "msg_flipped=%s blocks=%llu blocks_vs_mac=%s cycles=%lu status=%s\n",
+                    i, (unsigned)k.ctx_len, (unsigned)k.msg_len, (unsigned)(50 + k.ctx_len + k.msg_len), hb->name,
+                    ok == 1 ? "accepted" : "REJECTED",
+                    bad_ctx < 0 ? "n/a" : (bad_ctx ? "ACCEPTED" : "rejected"),
+                    bad_msg < 0 ? "n/a" : (bad_msg ? "ACCEPTED" : "rejected"), (unsigned long long)st.blocks,
+                    blocks_ok ? "match" : "MISMATCH", (unsigned long)(c1 - c0), pass ? "PASS" : "FAIL");
+      delay(1);
+    }
+    i++;
+  }
+  free(sig); free(msg);
+}
+#endif
 
 static const char *opt_level() {
 #if defined(__OPTIMIZE_SIZE__)
@@ -99,11 +185,15 @@ static void run_case(const slh_params *p, const slh_hash_backend *hb, const char
   Serial.printf(
       "RESULT set=%s case=%s backend=%s result=%s expected=%s status=%s iters=%d avg_cycles=%.0f min_cycles=%lu "
       "max_cycles=%lu avg_us=%.1f avg_ms=%.3f cycles_per_us=%.1f cpu_mhz=%lu sha256_calls=%llu sha256_blocks=%llu "
-      "blocks_vs_mac=%s\n",
+      "blocks_vs_mac=%s",
       set, cname, hb->name, r ? "valid" : "invalid", expect ? "valid" : "invalid", ok ? "PASS" : "FAIL",
       BENCH_ITERS, avg_cyc, (unsigned long)cyc_min, (unsigned long)cyc_max, avg_us, avg_us / 1000.0,
       avg_us > 0 ? avg_cyc / avg_us : 0.0, (unsigned long)getCpuFrequencyMhz(), (unsigned long long)st.sha_calls,
       (unsigned long long)st.blocks, expect_blocks == 0 ? "n/a" : (blocks_ok ? "match" : "MISMATCH"));
+#ifdef SLH_LL_DECOMP
+  Serial.printf(" one_block_calls=%llu cont_calls=%llu", (unsigned long long)st.ob, (unsigned long long)st.ob_cont);
+#endif
+  Serial.printf("\n");
 }
 
 // Stack use of one verification: run it in a fresh task with a known stack and read the high-water mark
@@ -150,6 +240,9 @@ static void run_all() {
   Serial.printf("SLH-DSA verify benchmark on %s rev %u, cpu_mhz=%lu, idf=%s, opt=%s, iters=%d, free_heap=%lu\n",
                 ESP.getChipModel(), (unsigned)ESP.getChipRevision(), (unsigned long)getCpuFrequencyMhz(),
                 esp_get_idf_version(), opt_level(), BENCH_ITERS, (unsigned long)ESP.getFreeHeap());
+#ifdef SLH_LENGTH_CHECK
+  run_lengths();
+#else
   for (const BenchSet &s : kSets) {
     const slh_params *p = slh_params_get(s.name);
     if (!p) {
@@ -188,14 +281,29 @@ static void run_all() {
     memcpy(pk, s.pk, sizeof pk);
     memcpy(pk_other, s.pk_other, sizeof pk_other);
     for (const slh_hash_backend *hb : kBackends) {
+#ifdef SLH_HW_CROSSCHECK
+      uint32_t xn0 = slh_hw_xcheck_n, xb0 = slh_hw_xcheck_bad;
+#endif
       run_case(p, hb, s.name, "valid", pk, msg, s.msg_len, sig, s.sig_len, 1, s.mac_blocks);
       run_case(p, hb, s.name, "sig_byte_flipped", pk, msg, s.msg_len, sig_bad, s.sig_len, 0, 0);
       run_case(p, hb, s.name, "msg_byte_flipped", pk, msg_bad, s.msg_len, sig, s.sig_len, 0, 0);
       run_case(p, hb, s.name, "wrong_public_key", pk_other, msg, s.msg_len, sig, s.sig_len, 0, 0);
+#ifdef SLH_HW_CROSSCHECK
+      if (slh_hw_xcheck_n != xn0)
+        Serial.printf("XCHECK set=%s backend=%s compared=%lu mismatches=%lu\n", s.name, hb->name,
+                      (unsigned long)(slh_hw_xcheck_n - xn0), (unsigned long)(slh_hw_xcheck_bad - xb0));
+#endif
     }
     for (const slh_hash_backend *hb : kBackends) measure_stack(p, hb, s.name, pk, msg, s.msg_len, sig, s.sig_len);
     free(sig); free(sig_bad); free(msg); free(msg_bad);
   }
+#endif
+#ifdef SLH_HW_CROSSCHECK
+  Serial.printf("CROSSCHECK hw-ll-2+hw-ll-3 compared=%lu mismatches=%lu\n", (unsigned long)slh_hw_xcheck_n,
+                (unsigned long)slh_hw_xcheck_bad);
+  g_checks++;
+  if (slh_hw_xcheck_n == 0 || slh_hw_xcheck_bad != 0) g_failures++;
+#endif
   Serial.printf("SUMMARY checks=%d failures=%d %s\n", g_checks, g_failures,
                 g_failures ? "SOME CHECKS FAILED" : "ALL CHECKS PASSED");
   Serial.println("Send any character to run again.");
